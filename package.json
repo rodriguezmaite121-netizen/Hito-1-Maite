@@ -1,0 +1,13 @@
+{
+  "name": "hito-1-maite",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && node dist/demo.js",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}
