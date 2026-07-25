@@ -1,147 +1,153 @@
 import {
-  AvailabilityOption,
-  CountryOfResidence,
-  EnglishLevel,
-  InterestSector,
-  TalentCandidate,
-  ValidationError
+  Candidate,
+  SelectionProcess,
+  ValidationResult,
+  Vacancy
 } from "../types/models";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^\+\d{1,4}\s[\d\s-]{6,}$/;
-const URL_REGEX = /^https?:\/\/\S+$/;
-const TWO_WORDS_REGEX = /^\S+\s+\S+/;
+export function isValidEmail(email: string): boolean {
+  const trimmedEmail = email.trim();
+  const atIndex = trimmedEmail.indexOf("@");
+  const lastDotIndex = trimmedEmail.lastIndexOf(".");
 
-const COUNTRY_VALUES: CountryOfResidence[] = ["España", "Estados Unidos", "Otro"];
-const SECTOR_VALUES: InterestSector[] = [
-  "Tecnología",
-  "Retail",
-  "Servicios Financieros",
-  "Consultoría",
-  "Otro"
-];
-const ENGLISH_LEVEL_VALUES: EnglishLevel[] = ["Básico", "Intermedio", "Avanzado", "Nativo"];
-const AVAILABILITY_VALUES: AvailabilityOption[] = [
-  "Inmediata",
-  "1 mes",
-  "2-3 meses",
-  "Solo explorando"
-];
-
-export function validateRequiredFields(candidate: TalentCandidate): ValidationError[] {
-  const errors: ValidationError[] = [];
-
-  if (!TWO_WORDS_REGEX.test(candidate.fullName.trim())) {
-    errors.push({
-      field: "fullName",
-      message: "El nombre debe contener al menos nombre y apellido"
-    });
-  }
-
-  if (!EMAIL_REGEX.test(candidate.email.trim())) {
-    errors.push({
-      field: "email",
-      message: "Ingresa un email válido (ejemplo: nombre@empresa.com)"
-    });
-  }
-
-  if (!PHONE_REGEX.test(candidate.phone.trim())) {
-    errors.push({
-      field: "phone",
-      message: "El teléfono debe incluir código de país (ejemplo: +34 612 345 678)"
-    });
-  }
-
-  if (!COUNTRY_VALUES.includes(candidate.country)) {
-    errors.push({
-      field: "country",
-      message: "Selecciona tu país de residencia"
-    });
-  }
-
-  if (candidate.yearsExperience < 0 || candidate.yearsExperience > 50) {
-    errors.push({
-      field: "yearsExperience",
-      message: "Los años de experiencia deben estar entre 0 y 50"
-    });
-  }
-
-  if (!SECTOR_VALUES.includes(candidate.sector)) {
-    errors.push({
-      field: "sector",
-      message: "Selecciona el sector de tu interés"
-    });
-  }
-
-  if (!ENGLISH_LEVEL_VALUES.includes(candidate.englishLevel)) {
-    errors.push({
-      field: "englishLevel",
-      message: "Indica tu nivel de inglés"
-    });
-  }
-
-  if (!AVAILABILITY_VALUES.includes(candidate.availability)) {
-    errors.push({
-      field: "availability",
-      message: "Selecciona tu disponibilidad"
-    });
-  }
-
-  return errors;
+  return (
+    atIndex > 0 &&
+    lastDotIndex > atIndex + 1 &&
+    lastDotIndex < trimmedEmail.length - 1 &&
+    !trimmedEmail.includes(" ")
+  );
 }
 
-export function validateOptionalFields(candidate: TalentCandidate): ValidationError[] {
-  const errors: ValidationError[] = [];
+export function validateCandidate(candidate: Candidate): ValidationResult {
+  const errors: string[] = [];
 
-  if (candidate.linkedInUrl && !URL_REGEX.test(candidate.linkedInUrl.trim())) {
-    errors.push({
-      field: "linkedInUrl",
-      message: "Si incluyes LinkedIn, debe ser una URL válida"
-    });
+  if (candidate.id.trim().length === 0) {
+    errors.push("id de candidate no debe estar vacío");
   }
 
-  if (candidate.comments && candidate.comments.length > 500) {
-    const remaining = 500 - candidate.comments.length;
-    errors.push({
-      field: "comments",
-      message: `Los comentarios no pueden exceder 500 caracteres (quedan ${remaining})`
-    });
+  if (candidate.fullName.trim().length === 0) {
+    errors.push("fullName de candidate no debe estar vacío");
   }
 
-  return errors;
-}
-
-export function validateDataPolicyAccepted(candidate: TalentCandidate): ValidationError[] {
-  if (candidate.acceptedDataPolicy) {
-    return [];
+  if (candidate.yearsOfExperience < 0 || candidate.yearsOfExperience > 50) {
+    errors.push("yearsOfExperience debe ser >= 0 y <= 50");
   }
 
-  return [
-    {
-      field: "acceptedDataPolicy",
-      message: "Debes aceptar la política de tratamiento de datos para continuar"
-    }
-  ];
-}
-
-export function validateCreatedAtDate(candidate: TalentCandidate): ValidationError[] {
-  const parsedDate = Date.parse(candidate.createdAtIso);
-  if (Number.isNaN(parsedDate)) {
-    return [{ field: "createdAtIso", message: "La fecha de registro no es valida" }];
+  if (candidate.currentSalary <= 0) {
+    errors.push("currentSalary debe ser > 0");
   }
 
-  return [];
+  if (candidate.expectedSalary <= 0) {
+    errors.push("expectedSalary debe ser > 0");
+  }
+
+  if (candidate.skills.length === 0) {
+    errors.push("skills debe contener al menos 1 habilidad");
+  }
+
+  if (candidate.skills.some((skill) => skill.trim().length === 0)) {
+    errors.push("skills no debe contener valores vacíos");
+  }
+
+  if (!isValidEmail(candidate.email)) {
+    errors.push("email debe tener un formato válido básico");
+  }
+
+  if (candidate.phone.trim().length === 0) {
+    errors.push("phone no debe estar vacío");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
 }
 
-export function validateTalentCandidate(candidate: TalentCandidate): ValidationError[] {
-  return [
-    ...validateRequiredFields(candidate),
-    ...validateOptionalFields(candidate),
-    ...validateDataPolicyAccepted(candidate),
-    ...validateCreatedAtDate(candidate)
-  ];
+export function validateVacancy(vacancy: Vacancy): ValidationResult {
+  const errors: string[] = [];
+
+  if (vacancy.id.trim().length === 0) {
+    errors.push("id de vacancy no debe estar vacío");
+  }
+
+  if (vacancy.title.trim().length === 0) {
+    errors.push("title de vacancy no debe estar vacío");
+  }
+
+  if (vacancy.companyName.trim().length === 0) {
+    errors.push("companyName de vacancy no debe estar vacío");
+  }
+
+  if (vacancy.requiredSkills.length === 0) {
+    errors.push("requiredSkills debe contener al menos 1 habilidad");
+  }
+
+  if (vacancy.requiredSkills.some((skill) => skill.trim().length === 0)) {
+    errors.push("requiredSkills no debe contener valores vacíos");
+  }
+
+  if (vacancy.minYearsExperience < 0) {
+    errors.push("minYearsExperience debe ser >= 0");
+  }
+
+  if (vacancy.maxYearsExperience < vacancy.minYearsExperience) {
+    errors.push("maxYearsExperience debe ser >= minYearsExperience");
+  }
+
+  if (vacancy.salaryRangeMin <= 0 || vacancy.salaryRangeMax <= 0) {
+    errors.push("salaryRangeMin y salaryRangeMax deben ser > 0");
+  }
+
+  if (vacancy.salaryRangeMax < vacancy.salaryRangeMin) {
+    errors.push("salaryRangeMax debe ser >= salaryRangeMin");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
 }
 
-export function getServiceInquiryMessage(): string {
-  return "¿Eres una empresa buscando talento? Escríbenos a contacto@nexova.com";
+export function validateSelectionProcess(process: SelectionProcess): ValidationResult {
+  const errors: string[] = [];
+
+  if (process.id.trim().length === 0) {
+    errors.push("id de selectionProcess no debe estar vacío");
+  }
+
+  if (process.candidateId.trim().length === 0) {
+    errors.push("candidateId de selectionProcess no debe estar vacío");
+  }
+
+  if (process.vacancyId.trim().length === 0) {
+    errors.push("vacancyId de selectionProcess no debe estar vacío");
+  }
+
+  if (process.score < 0 || process.score > 100) {
+    errors.push("score de selectionProcess debe estar entre 0 y 100");
+  }
+
+  if (Number.isNaN(process.createdAt.getTime()) || Number.isNaN(process.updatedAt.getTime())) {
+    errors.push("createdAt y updatedAt deben ser fechas válidas");
+  } else if (process.updatedAt.getTime() < process.createdAt.getTime()) {
+    errors.push("updatedAt no puede ser menor que createdAt");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
+}
+
+export function validateCandidateAndVacancyBeforeProcessing(
+  candidate: Candidate,
+  vacancy: Vacancy
+): ValidationResult {
+  const candidateValidation = validateCandidate(candidate);
+  const vacancyValidation = validateVacancy(vacancy);
+
+  return {
+    valid: candidateValidation.valid && vacancyValidation.valid,
+    errors: [...candidateValidation.errors, ...vacancyValidation.errors]
+  };
 }

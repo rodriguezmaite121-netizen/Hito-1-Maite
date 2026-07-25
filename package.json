@@ -4,10 +4,15 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "start": "npm run typecheck && npm run demo",
+    "validate": "npm run typecheck",
     "demo": "npm run build && node dist/demo.js",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "build:browser": "esbuild src/browser-entry.ts --bundle --outfile=dist/bundle.js --format=iife --global-name=Nexova",
+    "dev": "npm run build:browser"
   },
   "devDependencies": {
+    "esbuild": "^0.28.1",
     "typescript": "^5.9.2"
   }
 }

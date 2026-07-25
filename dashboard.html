@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexova | Dashboard de Talento</title>
+  <meta name="description" content="Panel de gestión de talento de Nexova con filtros, búsquedas, reportes y validaciones.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="dist/bundle.js"></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-2xl font-bold text-indigo-700">Nexova</a>
+
+      <!-- Navegación escritorio -->
+      <nav class="hidden md:flex items-center gap-4" aria-label="Navegación del dashboard">
+        <a href="index.html" class="text-sm font-semibold text-slate-600 hover:text-indigo-700">Inicio</a>
+        <a href="application.html" class="text-sm font-semibold text-slate-600 hover:text-indigo-700">Registro</a>
+      </nav>
+
+      <!-- Botón menú hamburguesa (móvil) -->
+      <button id="menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Abrir menú de navegación" aria-expanded="false">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menú móvil desplegable -->
+    <div id="mobile-menu" class="md:hidden hidden border-t border-slate-200 bg-white">
+      <div class="px-4 py-4 space-y-3">
+        <a href="index.html" class="block text-sm font-semibold text-slate-600 hover:text-indigo-700">Inicio</a>
+        <a href="application.html" class="block text-sm font-semibold text-slate-600 hover:text-indigo-700">Registro</a>
+      </div>
+    </div>
+  </header>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener("click", function () {
+          const expanded = mobileMenu.classList.toggle("hidden");
+          menuBtn.setAttribute("aria-expanded", !expanded);
+        });
+      }
+    });
+  </script>
+
+  <main class="py-8 lg:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Encabezado -->
+      <div class="mb-10">
+        <h1 class="text-3xl font-extrabold text-slate-900">Dashboard de Talento</h1>
+        <p class="mt-2 text-slate-600">Panel interactivo para filtrar, buscar, ordenar, puntuar y analizar candidatos del banco de talento de Nexova.</p>
+      </div>
+
+      <!-- Sección: Filtros -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="filtros-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+          <h2 id="filtros-heading" class="text-xl font-bold">Filtros</h2>
+          <p class="text-indigo-100 text-sm">Selecciona criterios para filtrar la lista de candidatos.</p>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <!-- Filtro por habilidades -->
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold text-slate-700 w-28">Habilidades:</span>
+            <button class="btn-filter-skill px-4 py-2 rounded-lg text-sm font-medium border transition" data-skill="TypeScript">TypeScript</button>
+            <button class="btn-filter-skill px-4 py-2 rounded-lg text-sm font-medium border transition" data-skill="React">React</button>
+            <button class="btn-filter-skill px-4 py-2 rounded-lg text-sm font-medium border transition" data-skill="Node.js">Node.js</button>
+            <button class="btn-filter-skill px-4 py-2 rounded-lg text-sm font-medium border transition" data-skill="Docker">Docker</button>
+            <button class="btn-filter-skill px-4 py-2 rounded-lg text-sm font-medium border transition" data-skill="PostgreSQL">PostgreSQL</button>
+          </div>
+          <!-- Filtro por seniority -->
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold text-slate-700 w-28">Seniority:</span>
+            <button class="btn-filter-seniority px-4 py-2 rounded-lg text-sm font-medium border transition" data-seniority="Junior">Junior</button>
+            <button class="btn-filter-seniority px-4 py-2 rounded-lg text-sm font-medium border transition" data-seniority="Semi-Senior">Semi-Senior</button>
+            <button class="btn-filter-seniority px-4 py-2 rounded-lg text-sm font-medium border transition" data-seniority="Senior">Senior</button>
+          </div>
+          <!-- Filtro por disponibilidad -->
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold text-slate-700 w-28">Disponibilidad:</span>
+            <button class="btn-filter-availability px-4 py-2 rounded-lg text-sm font-medium border transition" data-availability="Immediate">Inmediata</button>
+            <button class="btn-filter-availability px-4 py-2 rounded-lg text-sm font-medium border transition" data-availability="2 weeks">2 semanas</button>
+            <button class="btn-filter-availability px-4 py-2 rounded-lg text-sm font-medium border transition" data-availability="1 month">1 mes</button>
+          </div>
+        </div>
+        <div id="result-filtros" class="px-6 py-4 border-t border-slate-100 bg-slate-50 min-h-16" role="region" aria-live="polite">
+          <p class="text-sm text-slate-400">Usa los botones de arriba para filtrar candidatos.</p>
+        </div>
+      </section>
+
+      <!-- Sección: Ordenamiento -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="orden-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+          <h2 id="orden-heading" class="text-xl font-bold">Ordenamiento</h2>
+          <p class="text-emerald-100 text-sm">Ordena los candidatos por diferentes criterios.</p>
+        </div>
+        <div class="px-6 py-5 flex flex-wrap items-center gap-3">
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="salary-asc">Salario ↑</button>
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="salary-desc">Salario ↓</button>
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="experience-asc">Experiencia ↑</button>
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="experience-desc">Experiencia ↓</button>
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="name-asc">Nombre A-Z</button>
+          <button class="btn-sort px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white hover:bg-slate-100 transition" data-sort="name-desc">Nombre Z-A</button>
+        </div>
+        <div id="result-orden" class="px-6 py-4 border-t border-slate-100 bg-slate-50 min-h-16" role="region" aria-live="polite">
+          <p class="text-sm text-slate-400">Usa los botones de arriba para ordenar candidatos.</p>
+        </div>
+      </section>
+
+      <!-- Sección: Búsqueda -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="busqueda-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white">
+          <h2 id="busqueda-heading" class="text-xl font-bold">Búsqueda</h2>
+          <p class="text-amber-100 text-sm">Busca candidatos por ID, email o salario.</p>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="search-id" class="text-sm font-semibold text-slate-700 w-28">Por ID:</label>
+            <input id="search-id" type="text" class="w-48 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej: C-2024-0451">
+            <button id="btn-search-id" class="px-4 py-2 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700 transition">Buscar</button>
+            <span id="result-search-id" class="text-sm text-slate-600"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="search-email" class="text-sm font-semibold text-slate-700 w-28">Por Email:</label>
+            <input id="search-email" type="text" class="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej: maria.gonzalez@email.com">
+            <button id="btn-search-email" class="px-4 py-2 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700 transition">Buscar</button>
+            <span id="result-search-email" class="text-sm text-slate-600"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="search-salary" class="text-sm font-semibold text-slate-700 w-28">Por Salario:</label>
+            <input id="search-salary" type="number" class="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej: 4200">
+            <button id="btn-search-salary" class="px-4 py-2 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700 transition">Buscar (binaria)</button>
+            <span id="result-search-salary" class="text-sm text-slate-600"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Scoring y Ranking -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="scoring-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+          <h2 id="scoring-heading" class="text-xl font-bold">Scoring y Ranking</h2>
+          <p class="text-purple-100 text-sm">Puntúa candidatos contra la vacante "Senior Full-Stack Developer".</p>
+        </div>
+        <div class="px-6 py-5 flex flex-wrap items-center gap-3">
+          <button id="btn-ranking" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-purple-600 text-white hover:bg-purple-700 transition shadow-sm">Calcular Ranking</button>
+          <button id="btn-group-seniority" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-purple-600 text-white hover:bg-purple-700 transition shadow-sm">Agrupar por Seniority</button>
+        </div>
+        <div id="result-scoring" class="px-6 py-4 border-t border-slate-100 bg-slate-50 min-h-16" role="region" aria-live="polite">
+          <p class="text-sm text-slate-400">Presiona un botón para ver resultados.</p>
+        </div>
+      </section>
+
+      <!-- Sección: Reportes -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="reportes-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-cyan-600 to-sky-600 text-white">
+          <h2 id="reportes-heading" class="text-xl font-bold">Reportes y Métricas</h2>
+          <p class="text-cyan-100 text-sm">Estadísticas agregadas del banco de talento.</p>
+        </div>
+        <div class="px-6 py-5 flex flex-wrap items-center gap-3">
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="counts">Contar por Estado</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="seniority-count">Contar por Seniority</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="salary-totals">Totales Salariales</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="averages">Promedios</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="extremes">Extremos</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="top-skills">Top Skills</button>
+          <button class="btn-report px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-700 transition shadow-sm" data-report="fill-rate">Tasa de Cobertura</button>
+        </div>
+        <div id="result-reportes" class="px-6 py-4 border-t border-slate-100 bg-slate-50 min-h-16" role="region" aria-live="polite">
+          <p class="text-sm text-slate-400">Presiona un botón para ver reportes.</p>
+        </div>
+      </section>
+
+      <!-- Sección: Validaciones -->
+      <section class="mb-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="validacion-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-rose-600 to-red-600 text-white">
+          <h2 id="validacion-heading" class="text-xl font-bold">Validaciones</h2>
+          <p class="text-rose-100 text-sm">Valida los datos de ejemplo del sistema.</p>
+        </div>
+        <div class="px-6 py-5 flex flex-wrap items-center gap-3">
+          <button id="btn-validate-candidate" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Validar Candidato</button>
+          <button id="btn-validate-vacancy" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Validar Vacante</button>
+          <button id="btn-validate-process" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Validar Proceso</button>
+          <button id="btn-validate-preprocess" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Validar Pre-procesamiento</button>
+        </div>
+        <div id="result-validacion" class="px-6 py-4 border-t border-slate-100 bg-slate-50 min-h-16" role="region" aria-live="polite">
+          <p class="text-sm text-slate-400">Presiona un botón para ejecutar validaciones.</p>
+        </div>
+      </section>
+
+      <!-- Sección: Lista completa de candidatos -->
+      <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" aria-labelledby="lista-heading">
+        <div class="px-6 py-4 bg-gradient-to-r from-slate-700 to-slate-900 text-white">
+          <h2 id="lista-heading" class="text-xl font-bold">Banco de Talento</h2>
+          <p class="text-slate-300 text-sm">Todos los candidatos registrados actualmente en el sistema.</p>
+        </div>
+        <div id="candidate-list" class="px-6 py-5">
+          <!-- Se renderiza dinámicamente -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bg-slate-950 text-slate-300 py-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+      <p>&copy; 2025 Nexova. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</body>
+</html>
